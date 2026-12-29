@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' https://cdn.jsdelivr.net;style-src 'unsafe-inline';img-src https: data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'">
+<meta name="description" content="Website personal">
+<meta property="og:type" content="website">
+<title>Website Personal</title>
+<style>
+:root{--l:#F5F3EE;--d:#171717;--bg:var(--l);--fg:var(--d);--serif:'Iowan Old Style','Palatino Linotype',Georgia,serif;--font:var(--serif)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--d);--fg:var(--l);color-scheme:dark}}
+:root[data-theme=dark]{--bg:var(--d);--fg:var(--l);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:4px}img{max-width:100%;display:block}
+header,main,footer{max-width:1120px;margin:auto;padding:20px}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px)}
+header a{text-decoration:none;padding:8px 0}header b{margin-right:auto;font:20px var(--font)}
+h1,h2,h3{font-family:var(--font);font-weight:400;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(3rem,11vw,8.5rem);letter-spacing:-.04em}h2{font-size:clamp(1.8rem,4vw,3rem)}
+section{padding:56px 0;border-top:1px solid color-mix(in srgb,var(--fg) 15%,transparent)}section:first-child{border:0}
+.hero{display:grid;gap:32px;align-items:end}@media(min-width:760px){.hero{grid-template-columns:2fr 1fr}}
+.hero img{aspect-ratio:4/5;object-fit:cover;width:100%;border-radius:200px 200px 4px 4px}
+.lead{font-size:1.25rem;max-width:36em}.pre{white-space:pre-line;max-width:68ch}
+.grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.card{text-decoration:none}.card img{aspect-ratio:4/3;object-fit:cover;width:100%;margin-bottom:12px;transition:opacity .3s}.card:hover img{opacity:.8}
+button,.btn{font:inherit;min-height:44px;padding:8px 20px;border-radius:99px;border:1px solid var(--fg);background:none;color:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.solid{background:var(--fg);color:var(--bg)}
+input,textarea,select,[contenteditable]{font:inherit;width:100%;padding:10px;margin:4px 0 14px;background:transparent;color:inherit;border:1px solid #A3A3A3;border-radius:8px}
+select option{color:#111}textarea,[contenteditable]{min-height:120px}input[type=color]{height:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.row span{margin-right:auto}
+dialog{max-width:min(900px,94vw);max-height:90vh;background:var(--bg);color:var(--fg);border:0;border-radius:12px}dialog::backdrop{background:#000c}
+.hp{position:absolute;left:-9999px}#toast{position:fixed;bottom:16px;left:16px;right:16px;text-align:center;pointer-events:none}#toast:not(:empty){background:var(--fg);color:var(--bg);padding:10px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header></header><main>Memuat…</main><footer></footer><dialog></dialog><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script>
+// ISI DUA NILAI INI (Supabase > Project Settings > API). Hanya anon/publishable key, JANGAN service_role.
+const SUPA_URL='', SUPA_KEY='';
+const sb=SUPA_URL&&supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storage:sessionStorage}});
+// [kunci, label, tipe, nilai awal]
+const F=[['name','Nama','i','Nama Anda'],['tagline','Pengantar','t','Perkenalkan diri Anda di sini.'],['photo','URL foto profil','i',''],
+['bio','Biografi','t',''],['skills','Keahlian (pisahkan koma)','i',''],['journey','Perjalanan & pengalaman (Tahun|Cerita)','t',''],['interests','Minat & pencapaian','t',''],
+['now','Sedang dikerjakan','t',''],['activity','Aktivitas terbaru','t',''],['stats','Statistik (Angka|Label)','t',''],['extra','Section bebas','t',''],
+['layout','Section beranda: urutan (hero,stats,now,activity,projects,blog_posts,extra,cta)','i','hero,stats,now,activity,projects,blog_posts,cta'],
+['nav','Navigasi (halaman|Label)','t','about|Tentang\nprojects|Proyek\nblog_posts|Jurnal\ngallery|Galeri\ncontact|Kontak'],
+['email','Email','i',''],['socials','Media sosial (Label|https://…)','t',''],['footer','Footer','i',''],['seo','Judul SEO','i','Website Personal'],['desc','Deskripsi SEO','t',''],
+['light','Warna terang','c','#F5F3EE'],['dark','Warna gelap','c','#171717'],['font','Font judul (serif / sans)','i','serif'],['maintenance','Mode perawatan (ya / tidak)','i','tidak']];
+const D=Object.fromEntries(F.map(f=>[f[0],f[3]]));
+const T={projects:'Proyek',blog_posts:'Jurnal',gallery:'Galeri'};
+let S={...D},preview=false,tab='settings',idle;
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const url=u=>/^(https:|mailto:)/i.test(u||'')?esc(u):'';
+const lines=s=>String(s||'').split('\n').filter(x=>x.trim()).map(l=>l.split('|'));
+const toast=m=>{$('#toast').textContent=m;setTimeout(()=>$('#toast').textContent='',4000)};
+async function q(p){const{data,error}=await p;if(error){toast('Gagal: '+error.message);throw error}return data}
+const list=(t,all)=>{if(!sb)return Promise.resolve([]);let r=sb.from(t).select('*').order('created_at',{ascending:false});return q(all?r:r.eq('status','published'))};
+const img=(u,a)=>url(u)?`<img loading="lazy" src="${url(u)}" alt="${esc(a)}">`:'';
+const card=(x,t)=>`<a class="card" href="#/${t}/${x.id}">${img(x.image,x.title)}<h3>${esc(x.title)}</h3><small>${esc(x.category)} ${new Date(x.created_at).toLocaleDateString('id-ID')}</small></a>`;
+const modal=h=>{dlg.innerHTML=h+'<p><button onclick="dlg.close()">Tutup</button></p>';dlg.showModal()};
+function theme(){const r=document.documentElement.style,ok=c=>/^#[0-9a-f]{6}$/i.test(c);
+if(ok(S.light))r.setProperty('--l',S.light);if(ok(S.dark))r.setProperty('--d',S.dark);
+r.setProperty('--font',S.font==='sans'?'-apple-system,sans-serif':'var(--serif)');
+document.title=S.seo;$('meta[name=description]').content=S.desc}
+function toggle(){const d=document.documentElement,now=d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');d.dataset.theme=now==='dark'?'light':'dark'}
+
+async function render(){
+const[p='',id]=location.hash.slice(2).split('/');dlg.close();theme();
+$('header').innerHTML=`<b><a href="#/">${esc(S.name)}</a></b>${lines(S.nav).map(([h,l])=>`<a href="#/${esc(h)}">${esc(l)}</a>`).join('')}<button onclick="toggle()" aria-label="Ganti tema">◐</button>${preview?'<button onclick="location.reload()">Tutup preview</button>':''}`;
+$('footer').innerHTML=`<p>${esc(S.footer)}</p>${lines(S.socials).map(([l,u])=>url(u)?`<a href="${url(u)}" rel="noopener" target="_blank">${esc(l)}</a> `:'').join(' ')}`;
+if(p==='admin')return admin();
+if(S.maintenance==='ya'&&!preview){main.innerHTML='<h2>Situs sedang dirawat. Silakan kembali lagi.</h2>';return}
+const sec=(t,b)=>b?`<section><h2>${t}</h2>${b}</section>`:'';
+const txt=v=>v?`<p class="pre">${esc(v)}</p>`:'';
+if(!p){const[pr,bl]=await Promise.all([list('projects'),list('blog_posts')]);
+const grid=(a,t)=>a.length?`<div class="grid">${a.slice(0,3).map(x=>card(x,t)).join('')}</div>`:'';
+const b={hero:`<section class="hero"><div><h1>${esc(S.name)}</h1><p class="lead">${esc(S.tagline)}</p><a class="btn solid" href="#/projects">Lihat proyek</a></div>${img(S.photo,S.name)}</section>`,
+stats:S.stats&&`<section class="grid">${lines(S.stats).map(([n,l])=>`<div><h2>${esc(n)}</h2>${esc(l)}</div>`).join('')}</section>`,
+now:sec('Sedang dikerjakan',txt(S.now)),activity:sec('Aktivitas terbaru',txt(S.activity)),projects:sec('Proyek pilihan',grid(pr,'projects')),blog_posts:sec('Tulisan terbaru',grid(bl,'blog_posts')),extra:S.extra&&`<section>${txt(S.extra)}</section>`,
+cta:`<section><h2>Mari berbincang.</h2><a class="btn" href="#/contact">Kirim pesan</a></section>`};
+main.innerHTML=S.layout.split(',').map(k=>b[k.trim()]||'').join('')}
+else if(p==='about')main.innerHTML=`<h1>Tentang</h1>${txt(S.bio)}${sec('Keahlian',txt(S.skills.split(',').join(' / ')))}${sec('Perjalanan',lines(S.journey).map(([y,c])=>`<p><b>${esc(y)}</b><br>${esc(c)}</p>`).join(''))}${sec('Minat & pencapaian',txt(S.interests))}`;
+else if(T[p]){const a=await list(p),x=a.find(i=>i.id===id);
+if(id&&!x)return nf();
+if(x)main.innerHTML=`<article><h2>${esc(x.title)}</h2><p>${esc(x.category)} ${esc(x.tags)}</p>${img(x.image,x.title)}<div style="max-width:68ch">${DOMPurify.sanitize(x.body||'')}</div>${url(x.link)?`<a class="btn" href="${url(x.link)}" target="_blank" rel="noopener">Buka tautan</a>`:''}</article>`;
+else{const cats=[...new Set(a.map(i=>i.category).filter(Boolean))];
+const draw=c=>{const f=a.filter(i=>!c||i.category===c);$('#g').innerHTML=f.map(i=>p==='gallery'?`<a class="card" href="${url(i.image)}" data-full="${esc(i.title)}">${img(i.image,i.title)}${esc(i.title)}</a>`:card(i,p)).join('')||'Belum ada konten.'};
+main.innerHTML=`<h1>${T[p]}</h1><div class="row"><button data-c="">Semua</button>${cats.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="grid" id="g"></div>`;draw('');
+main.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>draw(b.dataset.c));
+$('#g').onclick=e=>{const g=e.target.closest('[data-full]');if(g){e.preventDefault();modal(`<img src="${esc(g.href)}" alt=""><p>${esc(g.dataset.full)}</p>`)}}}}
+else if(p==='contact'){main.innerHTML=`<h1>Kontak</h1>${url('mailto:'+S.email)&&S.email?`<p><a href="${url('mailto:'+S.email)}">${esc(S.email)}</a></p>`:''}<form id="c" style="max-width:560px"><label>Nama<input name="name" required minlength="2" maxlength="80"></label><label>Email<input name="email" type="email" required></label><label>Pesan<textarea name="message" required minlength="10" maxlength="3000"></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off"><button class="solid">Kirim pesan</button></form>`;
+$('#c').onsubmit=async e=>{e.preventDefault();const f=e.target,{website,...v}=Object.fromEntries(new FormData(f));if(website)return;if(!sb)return toast('Supabase belum diatur');await q(sb.from('contact_messages').insert(v));f.reset();toast('Pesan terkirim')}}
+else nf()}
+const nf=()=>main.innerHTML='<h1>404</h1><p>Halaman tidak ditemukan.</p><a class="btn" href="#/">Ke beranda</a>';
+
+async function upload(file){if(!file)return;
+const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'}[file.type];
+if(!ext||file.size>5e6){toast('Hanya JPG, PNG, WebP, PDF, maks 5 MB');return}
+const path=crypto.randomUUID()+'.'+ext;await q(sb.storage.from('media').upload(path,file,{contentType:file.type}));
+toast('Terunggah');return sb.storage.from('media').getPublicUrl(path).data.publicUrl}
+const picker=name=>`<label>Unggah gambar<input type="file" accept="image/jpeg,image/png,image/webp" data-up="${name}"></label>`;
+const bindUp=form=>form.querySelectorAll('[data-up]').forEach(i=>i.onchange=async()=>{const u=await upload(i.files[0]);if(u)form.elements[i.dataset.up].value=u});
+
+async function admin(){
+if(!sb){main.innerHTML='<h2>Isi SUPA_URL dan SUPA_KEY di dalam file ini dulu.</h2>';return}
+const{data:{session}}=await sb.auth.getSession();
+if(!session){main.innerHTML='<h2>Masuk</h2><form id="f" style="max-width:360px"><label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="password" type="password" required></label><button class="solid">Masuk</button></form>';
+$('#f').onsubmit=async e=>{e.preventDefault();await q(sb.auth.signInWithPassword(Object.fromEntries(new FormData(e.target))));render()};return}
+if(!await q(sb.rpc('is_admin'))){await sb.auth.signOut();main.innerHTML='<h2>Akses ditolak.</h2>';return}
+const count=async t=>(await sb.from(t).select('*',{count:'exact',head:true})).count||0;
+const n=await Promise.all(['projects','blog_posts','gallery','contact_messages'].map(count));
+const tabs={settings:'Situs',...T,contact_messages:'Pesan',media:'Media',data:'Cadangan'};
+main.innerHTML=`<h2>Dashboard</h2><p>${n[0]} proyek, ${n[1]} artikel, ${n[2]} foto, ${n[3]} pesan</p><div class="row">${Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" class="${k===tab?'solid':''}">${v}</button>`).join('')}<button id="out">Keluar</button></div><div id="v"></div>`;
+main.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;admin()});
+$('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+const v=$('#v');
+if(tab==='settings')settings(v);
+else if(T[tab])items(v,tab);
+else if(tab==='contact_messages'){const a=await list(tab,1);v.innerHTML=a.map(m=>`<section><b>${esc(m.name)}</b> ${esc(m.email)}<p class="pre">${esc(m.message)}</p><button data-del="${m.id}">Hapus</button></section>`).join('')||'Belum ada pesan.';dels(v,tab)}
+else if(tab==='media'){const a=await q(sb.storage.from('media').list('',{limit:1000}));
+v.innerHTML=`<p>${a.length} file, ${(a.reduce((s,f)=>s+(f.metadata?.size||0),0)/1e6).toFixed(1)} MB</p><label>Unggah gambar/PDF<input type="file" id="m"></label>`+a.map(f=>`<div class="row"><span>${esc(f.name)}</span><button data-copy="${esc(sb.storage.from('media').getPublicUrl(f.name).data.publicUrl)}">Salin URL</button><button data-rm="${esc(f.name)}">Hapus</button></div>`).join('');
+$('#m').onchange=async e=>{await upload(e.target.files[0]);admin()};
+v.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('Disalin')));
+v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus file ini?')){await q(sb.storage.from('media').remove([b.dataset.rm]));admin()}})}
+else backup(v)}
+function dels(v,t){v.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus?')){await q(sb.from(t).delete().eq('id',b.dataset.del));admin()}})}
+
+async function settings(v){
+const rows=await q(sb.from('site_settings').select('*')),get=k=>rows.find(r=>r.key===k)?.data;
+const cur={...D,...(get('draft')||get('published'))};
+v.innerHTML=`<form id="s">${F.map(([k,l,t])=>`<label>${l}${t==='t'?`<textarea name="${k}">${esc(cur[k])}</textarea>`:`<input name="${k}" type="${t==='c'?'color':'text'}" value="${esc(cur[k])}">`}</label>${k==='photo'?picker(k):''}`).join('')}<div class="row"><button name="a" value="draft">Simpan draf</button><button name="a" value="preview">Preview</button><button class="solid" name="a" value="published">Publikasikan</button><button name="a" value="discard">Buang draf</button></div></form>`;
+const f=$('#s');bindUp(f);
+f.onsubmit=async e=>{e.preventDefault();const a=e.submitter.value,data=Object.fromEntries(new FormData(f));delete data.a;
+const save=key=>q(sb.from('site_settings').upsert({key,data}));
+if(a==='preview'){await save('draft');S={...D,...data};preview=true;location.hash='#/';return}
+if(a==='discard'){await q(sb.from('site_settings').delete().eq('key','draft'));return admin()}
+await save('draft');if(a==='published'){await save('published');S={...D,...data};render()}
+toast(a==='draft'?'Draf tersimpan':'Dipublikasikan')}}
+
+async function items(v,t){const a=await list(t,1);
+v.innerHTML=`<button id="new" class="solid">Tambah</button>`+a.map(x=>`<div class="row"><span>${esc(x.title)} (${x.status==='draft'?'draf':'terbit'})</span><button data-ed="${x.id}">Ubah</button><button data-del="${x.id}">Hapus</button></div>`).join('');
+const edit=(x={})=>{v.innerHTML=`<form id="e">${[['title','Judul'],['category','Kategori'],['tags','Tag / teknologi'],['image','URL gambar'],['link','Tautan (https://)']].map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(x[k])}" ${k==='title'?'required':''}></label>`).join('')}${picker('image')}
+<div class="row">${[['bold','Tebal'],['italic','Miring'],['insertUnorderedList','Daftar']].map(([c,l])=>`<button type="button" data-cmd="${c}">${l}</button>`).join('')}</div><div id="body" contenteditable aria-label="Isi">${DOMPurify.sanitize(x.body||'')}</div>
+<label>Status<select name="status"><option value="draft">Draf</option><option value="published" ${x.status==='published'?'selected':''}>Terbit</option></select></label><div class="row"><button class="solid">Simpan</button><button type="button" id="pv">Preview</button><button type="button" id="x">Batal</button></div></form>`;
+const f=$('#e');bindUp(f);
+f.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>document.execCommand(b.dataset.cmd));
+$('#pv').onclick=()=>modal(`<h2>${esc(f.elements.title.value)}</h2>${img(f.elements.image.value,'')}${DOMPurify.sanitize($('#body').innerHTML)}`);
+$('#x').onclick=admin;
+f.onsubmit=async e=>{e.preventDefault();const d={...Object.fromEntries(new FormData(f)),body:DOMPurify.sanitize($('#body').innerHTML)};await q(x.id?sb.from(t).update(d).eq('id',x.id):sb.from(t).insert(d));toast('Tersimpan');admin()}};
+$('#new').onclick=()=>edit();v.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>edit(a.find(x=>x.id===b.dataset.ed)));dels(v,t)}
+
+async function backup(v){const tables=['site_settings',...Object.keys(T)];
+const h=await q(sb.from('content_revisions').select('*').order('at',{ascending:false}).limit(30));
+v.innerHTML=`<div class="row"><button id="ex">Ekspor JSON</button><label>Impor JSON<input type="file" id="im" accept=".json"></label></div><h3>Riwayat perubahan</h3>`+h.map((r,i)=>`<div class="row"><span>${new Date(r.at).toLocaleString('id-ID')}: ${r.action==='DELETE'?'hapus':'ubah'} ${esc(r.data.title||r.row_id)} (${esc(r.table_name)})</span><button data-r="${i}">Pulihkan</button></div>`).join('');
+$('#ex').onclick=async()=>{const o={};for(const t of tables)o[t]=await q(sb.from(t).select('*'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download='cadangan.json';a.click()};
+$('#im').onchange=async e=>{let o;try{o=JSON.parse(await e.target.files[0].text());
+if(!tables.every(t=>Array.isArray(o[t])&&o[t].every(r=>t==='site_settings'?r.key&&r.data:r.id&&r.title)))throw 0}catch{return toast('File cadangan tidak valid')}
+if(!confirm('Data dengan ID sama akan ditimpa. Lanjutkan?'))return;
+for(const t of tables)if(o[t].length)await q(sb.from(t).upsert(o[t]));toast('Impor selesai');admin()};
+v.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const r=h[b.dataset.r];if(confirm('Pulihkan versi ini?')){await q(sb.from(r.table_name).upsert(r.data));toast('Dipulihkan');admin()}})}
+
+// keluar otomatis setelah 30 menit tanpa aktivitas
+['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{clearTimeout(idle);idle=setTimeout(async()=>{if(sb&&(await sb.auth.getSession()).data.session){await sb.auth.signOut();location.reload()}},18e5)}));
+addEventListener('hashchange',render);
+(async()=>{try{if(sb){const r=await q(sb.from('site_settings').select('data').eq('key','published').maybeSingle());S={...D,...r?.data}}await render()}catch(e){console.error(e);main.textContent='Konten gagal dimuat.'}})();
+</script>
+</body>
+</html>
